@@ -1,0 +1,29 @@
+# Notice
+
+## DummyWar
+
+DummyWar and all of its assets, code, and trademarks belong to
+**Smiling Snail Studios**. This repository contains no game files and does not
+redistribute the game in any form. Users must obtain the game from its official
+sources and own a legitimate copy.
+
+This is an unofficial community project and is not affiliated with, endorsed by,
+or supported by Smiling Snail Studios.
+
+## BepInEx
+
+This project installs [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.6
+(Mono x64), which is licensed under the **LGPL-2.1**.
+
+BepInEx binaries are **not** stored in this repository. `setup.sh` downloads the
+official release archive from GitHub and verifies its SHA-256 checksum before use.
+The corresponding source code is available at the BepInEx repository.
+
+If you repackage this kit with BepInEx bundled, you must comply with the LGPL-2.1,
+including preserving notices and providing access to the corresponding source.
+
+## Mods
+
+Mods installed through `dwmod` are third-party works hosted on
+dummywar.dev and remain the property of their authors. They are downloaded at the
+user's request and are not part of this project.

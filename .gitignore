@@ -1,0 +1,17 @@
+.cache/
+__pycache__/
+*.pyc
+
+# installed by setup.sh / install.sh, never committed
+BepInEx/
+dwkit/
+winhttp.dll
+doorstop_config.ini
+.doorstop_version
+DummyWar-Mods.sh
+DummyWar-Vanilla.sh
+dwmod
+
+# local archives
+*.zip
+*.tar.gz
