@@ -1,5 +1,7 @@
 # DummyWar Linux ModKit
 
+[![checks](https://github.com/IWANNABEASKEL/dummywar-linux-modkit/actions/workflows/checks.yml/badge.svg)](https://github.com/IWANNABEASKEL/dummywar-linux-modkit/actions/workflows/checks.yml)
+
 Run **DummyWar Alpha 0.0.5 Hotfix1** on Linux through **Wine or Steam Proton**, with
 mods from [dummywar.dev/mods](https://www.dummywar.dev/mods) and a command-line mod
 manager.
@@ -164,19 +166,25 @@ With Steam on Linux, the simplest setup is:
 
 ## Test status (please read)
 
-Verified while building this project:
+Verified in CI on **Ubuntu 24.04** (`install-smoke-test` job on every push):
 
-- live mod catalogue: listing, search, mod details, ZIP download;
-- installation of BepInEx and loader files into a game folder (including paths with spaces);
-- extraction of plugin archives, installed-list bookkeeping, removal, updates;
-- switching `bepinex` ⇄ `dwmp` profiles (loader config really changes);
-- `doctor`, config handling, shell syntax, repacking/unpacking the kit.
+- `setup.sh` downloads BepInEx 5.4.23.6, checks its SHA-256 and installs it;
+- the installed layout, backups and `dwmod` launcher are correct;
+- the manager talks to the live dummywar.dev catalogue (list, info);
+- a real mod (`Hide HUD`) is downloaded, extracted into `BepInEx/plugins/`,
+  recorded, then removed;
+- switching `bepinex` ⇄ `dwmp` profiles really rewrites the loader config;
+- `doctor`, shell syntax and Python syntax.
 
-**Not verified by the author:** an actual game launch on a Linux machine with a GPU.
-The environment used to build the kit had no working Linux/Wine with graphics. If the
-game fails to start, run `./DummyWar-Mods.sh --check` and attach
-`dwkit/last-run.log` plus `BepInEx/LogOutput.log` to an issue — that is the fastest way
-to improve compatibility for everyone.
+Verified locally as well: installation into a folder with spaces, nested archives,
+update checks, and repacking the kit.
+
+**Not verified:** launching the game itself under Wine/Proton with a GPU. CI runners
+have no graphics, and the build environment had no working Linux/Wine. Everything up
+to the game process is covered; the last step depends on your distro, GPU and
+Proton/Wine version. If the game fails to start, run `./DummyWar-Mods.sh --check` and
+attach `dwkit/last-run.log` plus `BepInEx/LogOutput.log` to an issue — that is the
+fastest way to improve compatibility for everyone.
 
 ---
 
