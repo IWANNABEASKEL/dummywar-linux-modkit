@@ -3,6 +3,7 @@ name: checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   syntax:
@@ -20,3 +21,56 @@ jobs:
         run: |
           test ! -f DummyWar.exe
           test ! -d DummyWar_Data
+
+  install-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare a fake game folder
+        run: |
+          mkdir -p /tmp/dw/DummyWar_Data
+          : > /tmp/dw/DummyWar.exe
+          printf '[General]\nenabled=false\ntarget_assembly=DummyWar.Multiplayer.dll\n' > /tmp/dw/doorstop_config.ini
+          printf 'x' > /tmp/dw/winhttp.dll
+          printf '4.4.3\n' > /tmp/dw/.doorstop_version
+
+      - name: Run setup.sh (downloads and installs BepInEx)
+        run: ./setup.sh /tmp/dw --yes
+
+      - name: Verify the installed layout
+        run: |
+          test -f /tmp/dw/BepInEx/core/BepInEx.Preloader.dll
+          test -f /tmp/dw/BepInEx/core/0Harmony.dll
+          test -f /tmp/dw/dwkit/backup/doorstop_config.ini.orig
+          test -f /tmp/dw/dwkit/bepinex/BepInEx/core/BepInEx.Preloader.dll
+          grep -q '^enabled = true' /tmp/dw/doorstop_config.ini
+          grep -q 'BepInEx' /tmp/dw/doorstop_config.ini
+          test -x /tmp/dw/dwmod
+          test -x /tmp/dw/DummyWar-Mods.sh
+
+      - name: Manager talks to the live catalogue
+        run: |
+          python3 /tmp/dw/dwmod.py --game /tmp/dw list --limit 3
+          python3 /tmp/dw/dwmod.py --game /tmp/dw info 5f6e1a43
+
+      - name: Profile switching and doctor
+        run: |
+          cd /tmp/dw
+          ./dwmod profile dwmp
+          grep -q '^enabled=false' doorstop_config.ini
+          grep -q 'DummyWar.Multiplayer.dll' doorstop_config.ini
+          ./dwmod profile bepinex
+          grep -q '^enabled = true' doorstop_config.ini
+          ./dwmod doctor || true
+
+      - name: Install one real mod archive
+        run: |
+          cd /tmp/dw
+          ./dwmod list --limit 5 >/dev/null
+          ./dwmod install "Hide HUD" -y
+          find BepInEx/plugins -name '*.dll' | tee /tmp/plugins.txt
+          test -s /tmp/plugins.txt
+          ./dwmod installed
+          ./dwmod remove "Hide HUD"
+          test ! -d "BepInEx/plugins/Hide HUD mod (Update 2.0)"
